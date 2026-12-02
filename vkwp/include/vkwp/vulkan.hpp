@@ -6,15 +6,19 @@
 #ifndef VKWP_VULKAN_HPP
 #define VKWP_VULKAN_HPP
 
-// before include vulkan.
-#if VKWP_SUPPORT_WIN32_SURFACE && VKWP_USE_WIN32_SURFACE && defined(_WIN32) && _WIN32
-#    define VK_USE_PLATFORM_WIN32_KHR
-#endif
-
-#if VKWP_SUPPORT_WAYLAND_SURFACE && defined(VKWP_USE_WAYLAND_SURFACE)
-#    define VK_USE_PLATFORM_WAYLAND_KHR
-#endif
-
+#include <vkwp/config.hpp>
 #include <vulkan/vulkan.h>
+
+
+#if VKWP_SUPPORT_WAYLAND_SURFACE
+#    include <vulkan/vulkan_wayland.h>
+#endif
+
+#if VKWP_SUPPORT_WIN32_SURFACE
+// clang-format off
+#    include <windows.h>
+#    include <vulkan/vulkan_win32.h>
+// clang-format on
+#endif
 
 #endif

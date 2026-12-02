@@ -3,7 +3,7 @@
 #
 # See the LICENSE file in the project root for the full license text.
 
-cmake_minimum_required(VERSION 3.23)
+cmake_minimum_required(VERSION 3.25)
 
 project(vkwp
     VERSION

@@ -1,0 +1,12 @@
+// Copyright 2026 Shirao Shotaro, WhiteAtelier
+// SPDX-License-Identifier: MIT
+//
+// See the LICENSE file in the project root for the full license text.
+
+#ifndef VKWP_CONFIG_HPP
+#define VKWP_CONFIG_HPP
+
+#define VKWP_SUPPORT_WAYLAND_SURFACE @VKWP_CONFIG_WAYLAND_SURFACE@
+#define VKWP_SUPPORT_WIN32_SURFACE @VKWP_CONFIG_WIN32_SURFACE@
+
+#endif

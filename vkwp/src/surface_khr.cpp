@@ -16,10 +16,6 @@
 #    include <GLFW/glfw3.h>
 #endif
 
-#if VKWP_SUPPORT_WIN32_SURFACE
-#    include <Windows.h>
-#endif
-
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
 // _delete() overload
@@ -95,7 +91,7 @@ vkwp::SurfaceKHR::createWin32SurfaceKHR(std::string                     label,
 }
 #endif
 
-#if VKWP_SUPPORT_WAYLAND_SURFACE && defined(VKWP_USE_WAYLAND_SURFACE)
+#if VKWP_SUPPORT_WAYLAND_SURFACE
 /* STATIC */
 vkwp::SurfaceKHR
 vkwp::SurfaceKHR::createWaylandSurfaceKHR(std::string label,

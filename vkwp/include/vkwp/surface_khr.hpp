@@ -17,10 +17,6 @@
 struct GLFWwindow;
 #endif
 
-#if VKWP_SUPPORT_WIN32_SURFACE && defined(_WIN32) && defined(VKWP_USE_WIN32_SURFACE)
-#    include <Windows.h>
-#endif
-
 namespace vkwp {
 
 ///
@@ -44,7 +40,7 @@ public:
                          const VulkanFunctions * functions = nullptr);
 #endif
 
-#if VKWP_SUPPORT_WIN32_SURFACE && defined(_WIN32) && defined(VKWP_USE_WIN32_SURFACE)
+#if VKWP_SUPPORT_WIN32_SURFACE
     struct OptionalCreateArgsWin32
     {
         const void *                 p_next    = nullptr;
@@ -61,7 +57,7 @@ public:
                           const OptionalCreateArgsWin32 & opt_args = {});
 #endif
 
-#if VKWP_SUPPORT_WAYLAND_SURFACE && defined(VKWP_USE_WAYLAND_SURFACE)
+#if VKWP_SUPPORT_WAYLAND_SURFACE
     struct OptionalCreateArgsWayland
     {
         const void *                   p_next    = nullptr;

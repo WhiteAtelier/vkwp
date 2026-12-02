@@ -96,6 +96,34 @@ vkwp_add_library(vkwp
         test_utils.hpp
 )
 
+if (VKWP_SUPPORT_WAYLAND_SURFACE)
+    set(VKWP_CONFIG_WAYLAND_SURFACE 1)
+else()
+    set(VKWP_CONFIG_WAYLAND_SURFACE 0)
+endif()
+
+if (VKWP_SUPPORT_WIN32_SURFACE)
+    set(VKWP_CONFIG_WIN32_SURFACE 1)
+else()
+    set(VKWP_CONFIG_WIN32_SURFACE 0)
+endif()
+
+configure_file(
+    include/vkwp/config.hpp.in
+    include/vkwp/config.hpp
+    @ONLY
+)
+
+target_sources(vkwp
+    PUBLIC
+        FILE_SET
+            HEADERS
+        BASE_DIRS
+            "${CMAKE_CURRENT_BINARY_DIR}/include"
+        FILES
+            "${CMAKE_CURRENT_BINARY_DIR}/include/vkwp/config.hpp"
+)
+
 if (${VKWP_SUPPORT_GLFW_SURFACE})
     target_link_libraries(vkwp
         PRIVATE
@@ -106,13 +134,9 @@ endif()
 target_compile_definitions(vkwp
     PUBLIC
         VKWP_SUPPORT_GLFW_SURFACE=$<BOOL:${VKWP_SUPPORT_GLFW_SURFACE}>
-        VKWP_SUPPORT_WIN32_SURFACE=$<BOOL:${VKWP_SUPPORT_WIN32_SURFACE}>
-        VKWP_SUPPORT_WAYLAND_SURFACE=$<BOOL:${VKWP_SUPPORT_WAYLAND_SURFACE}>
 )
 
 target_compile_definitions(vkwp
     PRIVATE
         VKWP_USE_GLFW_SURFACE
-        VKWP_USE_WIN32_SURFACE
-        VKWP_USE_WAYLAND_SURFACE
 )

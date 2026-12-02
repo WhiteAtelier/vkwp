@@ -3,16 +3,20 @@
 //
 // See the LICENSE file in the project root for the full license text.
 
+// Vulkan のヘッダーが先に読み込まれる場合も, プラットフォーム固有の公開ヘッダーを使用できることを確認する.
+// clang-format off
+#include <vulkan/vulkan.h>
+#include <vkwp/surface_khr.hpp>
+#include <vkwp/vulkan_functions.hpp>
+// clang-format on
+
 #if VKWP_SUPPORT_WAYLAND_SURFACE
-#define VKWP_USE_WAYLAND_SURFACE
 
 #include "test_utils.hpp"
 
 #include <gtest/gtest.h>
 #include <vkwp/instance.hpp>
-#include <vkwp/surface_khr.hpp>
 #include <vkwp/vulkan_error.hpp>
-#include <vkwp/vulkan_functions.hpp>
 
 #include <cstdint>
 
