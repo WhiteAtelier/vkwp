@@ -44,6 +44,22 @@ createWaylandSurface(const VkInstance instance,
     return create_result;
 }
 
+PFN_vkVoidFunction VKAPI_CALL
+resolveWaylandSurface(const VkInstance instance, const char * const name)
+{
+    EXPECT_EQ(instance, vkwp::test::fakeHandle<VkInstance>(0x1001));
+    EXPECT_STREQ(name, "vkCreateWaylandSurfaceKHR");
+    return reinterpret_cast<PFN_vkVoidFunction>(createWaylandSurface);
+}
+
+PFN_vkVoidFunction VKAPI_CALL
+failToResolveWaylandSurface(const VkInstance instance, const char * const name)
+{
+    EXPECT_EQ(instance, vkwp::test::fakeHandle<VkInstance>(0x1001));
+    EXPECT_STREQ(name, "vkCreateWaylandSurfaceKHR");
+    return nullptr;
+}
+
 void VKAPI_CALL
 destroySurface(const VkInstance instance,
                const VkSurfaceKHR surface,
@@ -96,6 +112,45 @@ TEST(WaylandSurfaceTest, ThrowsOnCreateFailureWithoutDestroyingSurface)
             { .p_next = vkwp::test::fakePointer(0x1002), .functions = &functions }),
         vkwp::VulkanError);
     EXPECT_EQ(destroy_calls, 0);
+}
+
+TEST(WaylandSurfaceTest, ResolvesCreateFunctionThroughInstance)
+{
+    destroy_calls = 0;
+    create_result = VK_SUCCESS;
+    vkwp::VulkanFunctions functions;
+    functions.vkGetInstanceProcAddr = resolveWaylandSurface;
+    functions.vkDestroySurfaceKHR = destroySurface;
+    const auto instance = vkwp::Instance::importExternal("instance", vkwp::test::fakeHandle<VkInstance>(0x1001));
+    {
+        const auto surface = vkwp::SurfaceKHR::createWaylandSurfaceKHR(
+            "wayland", instance,
+            vkwp::test::fakeHandle<wl_display *>(0x1003),
+            vkwp::test::fakeHandle<wl_surface *>(0x1004),
+            { .p_next = vkwp::test::fakePointer(0x1002), .functions = &functions });
+        EXPECT_EQ(static_cast<VkSurfaceKHR>(surface), vkwp::test::fakeHandle<VkSurfaceKHR>(0x1005));
+    }
+    EXPECT_EQ(destroy_calls, 1);
+}
+
+TEST(WaylandSurfaceTest, ThrowsWhenExtensionIsUnavailable)
+{
+    vkwp::VulkanFunctions functions;
+    functions.vkGetInstanceProcAddr = failToResolveWaylandSurface;
+    const auto instance = vkwp::Instance::importExternal("instance", vkwp::test::fakeHandle<VkInstance>(0x1001));
+    try
+    {
+        static_cast<void>(vkwp::SurfaceKHR::createWaylandSurfaceKHR(
+            "wayland", instance,
+            vkwp::test::fakeHandle<wl_display *>(0x1003),
+            vkwp::test::fakeHandle<wl_surface *>(0x1004),
+            { .functions = &functions }));
+        ADD_FAILURE() << "Expected a VulkanError";
+    }
+    catch (const vkwp::VulkanError & error)
+    {
+        EXPECT_EQ(error.result(), VK_ERROR_EXTENSION_NOT_PRESENT);
+    }
 }
 
 #endif

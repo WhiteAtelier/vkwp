@@ -121,9 +121,20 @@ vkwp::SurfaceKHR::createWaylandSurfaceKHR(std::string                       labe
         .display = display,
         .surface = surface,
     };
-    auto * const create_fn = (opt_args.functions != nullptr && opt_args.functions->vkCreateWaylandSurfaceKHR != nullptr)
-                                ? opt_args.functions->vkCreateWaylandSurfaceKHR
-                                : vkCreateWaylandSurfaceKHR;
+    const auto * const functions = opt_args.functions;
+    PFN_vkCreateWaylandSurfaceKHR create_fn = functions != nullptr ? functions->vkCreateWaylandSurfaceKHR : nullptr;
+    if (create_fn == nullptr)
+    {
+        auto * const get_instance_proc_addr_fn = (functions != nullptr && functions->vkGetInstanceProcAddr != nullptr)
+                                                   ? functions->vkGetInstanceProcAddr
+                                                   : vkGetInstanceProcAddr;
+        create_fn = reinterpret_cast<PFN_vkCreateWaylandSurfaceKHR>(
+            get_instance_proc_addr_fn(instance, "vkCreateWaylandSurfaceKHR"));
+        if (create_fn == nullptr)
+        {
+            VulkanError::check(VK_ERROR_EXTENSION_NOT_PRESENT, "Failed to resolve vkCreateWaylandSurfaceKHR().");
+        }
+    }
     auto * const destroy_fn = (opt_args.functions != nullptr && opt_args.functions->vkDestroySurfaceKHR != nullptr)
                                 ? opt_args.functions->vkDestroySurfaceKHR
                                 : vkDestroySurfaceKHR;
