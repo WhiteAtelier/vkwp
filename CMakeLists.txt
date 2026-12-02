@@ -44,8 +44,7 @@ set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Debug postfix")
 
 # Dependency
 if (VKWP_SUPPORT_GLFW_SURFACE)
-    find_package(glfw3  REQUIRED)
-    find_package(OpenGL REQUIRED)
+    find_package(glfw3 REQUIRED)
 endif()
 
 if (VKWP_BUILD_TESTS)
