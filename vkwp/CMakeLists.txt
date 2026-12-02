@@ -96,6 +96,12 @@ vkwp_add_library(vkwp
         test_utils.hpp
 )
 
+if (VKWP_SUPPORT_GLFW_SURFACE)
+    set(VKWP_CONFIG_GLFW_SURFACE 1)
+else()
+    set(VKWP_CONFIG_GLFW_SURFACE 0)
+endif()
+
 if (VKWP_SUPPORT_WAYLAND_SURFACE)
     set(VKWP_CONFIG_WAYLAND_SURFACE 1)
 else()
@@ -130,13 +136,3 @@ if (${VKWP_SUPPORT_GLFW_SURFACE})
             glfw
     )
 endif()
-
-target_compile_definitions(vkwp
-    PUBLIC
-        VKWP_SUPPORT_GLFW_SURFACE=$<BOOL:${VKWP_SUPPORT_GLFW_SURFACE}>
-)
-
-target_compile_definitions(vkwp
-    PRIVATE
-        VKWP_USE_GLFW_SURFACE
-)

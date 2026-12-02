@@ -13,7 +13,7 @@
 
 #include <string>
 
-#if VKWP_SUPPORT_GLFW_SURFACE && defined(VKWP_USE_GLFW_SURFACE)
+#if VKWP_SUPPORT_GLFW_SURFACE
 struct GLFWwindow;
 #endif
 
@@ -31,7 +31,7 @@ public:
     static SurfaceKHR
     importExternal(std::string label, const Instance & instance, const VkSurfaceKHR external);
 
-#if VKWP_SUPPORT_GLFW_SURFACE && defined(VKWP_USE_GLFW_SURFACE)
+#if VKWP_SUPPORT_GLFW_SURFACE
     [[nodiscard]]
     static SurfaceKHR
     createGLFWSurfaceKHR(std::string             label,
