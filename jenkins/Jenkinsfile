@@ -82,6 +82,9 @@ pipeline {
 
                     stage('Configure') {
                         steps {
+                            dir('build/jenkins') {
+                                deleteDir()
+                            }
                             script {
                                 // default の依存設定を利用し, 出力先をワークスペース内に統一します.
                                 runCommand("cmake --preset default -B build/jenkins -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=install/jenkins/${env.BUILD_VARIANT} -DVKWP_BUILD_TESTS=ON -DVKWP_BUILD_DOCS=ON -DVKWP_INSTALL=ON -DVKWP_SUPPORT_GLFW_SURFACE=${GLFW_SURFACE} -DVKWP_SUPPORT_WIN32_SURFACE=${WIN32_SURFACE} -DVKWP_SUPPORT_WAYLAND_SURFACE=${WAYLAND_SURFACE}")
