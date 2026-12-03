@@ -127,7 +127,11 @@ struct VulkanFunctions
     VKWP_VULKAN_FUNCTION(vkUnmapMemory);
     VKWP_VULKAN_FUNCTION(vkWaitForFences);
 
-#if defined(VK_USE_PLATFORM_WIN32_KHR)
+#if VKWP_SUPPORT_WAYLAND_SURFACE
+    VKWP_VULKAN_FUNCTION(vkCreateWaylandSurfaceKHR);
+#endif
+
+#if VKWP_SUPPORT_WIN32_SURFACE
     VKWP_VULKAN_FUNCTION(vkCreateWin32SurfaceKHR);
     VKWP_VULKAN_FUNCTION(vkGetMemoryWin32HandlePropertiesKHR);
 #endif

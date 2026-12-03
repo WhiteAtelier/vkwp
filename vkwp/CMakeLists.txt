@@ -3,13 +3,6 @@
 #
 # See the LICENSE file in the project root for the full license text.
 
-option(VKWP_SUPPORT_GLFW_SURFACE "GLFW surface support." )
-if (WIN32)
-    option(VKWP_SUPPORT_WIN32_SURFACE "WIN32 surface support." OFF)
-else()
-    set(VKWP_SUPPORT_WIN32_SURFACE OFF)
-endif()
-
 vkwp_add_library(vkwp
     LIBRARIES
         spdlog::spdlog
@@ -96,28 +89,50 @@ vkwp_add_library(vkwp
         main.cpp
         core_test.cpp
         resource_lifecycle_test.cpp
+        surface_khr_test.cpp
         command_and_memory_test.cpp
         pipeline_and_debug_test.cpp
         vulkan_error_test.cpp
         test_utils.hpp
 )
 
+if (VKWP_SUPPORT_GLFW_SURFACE)
+    set(VKWP_CONFIG_GLFW_SURFACE 1)
+else()
+    set(VKWP_CONFIG_GLFW_SURFACE 0)
+endif()
+
+if (VKWP_SUPPORT_WAYLAND_SURFACE)
+    set(VKWP_CONFIG_WAYLAND_SURFACE 1)
+else()
+    set(VKWP_CONFIG_WAYLAND_SURFACE 0)
+endif()
+
+if (VKWP_SUPPORT_WIN32_SURFACE)
+    set(VKWP_CONFIG_WIN32_SURFACE 1)
+else()
+    set(VKWP_CONFIG_WIN32_SURFACE 0)
+endif()
+
+configure_file(
+    include/vkwp/config.hpp.in
+    include/vkwp/config.hpp
+    @ONLY
+)
+
+target_sources(vkwp
+    PUBLIC
+        FILE_SET
+            HEADERS
+        BASE_DIRS
+            "${CMAKE_CURRENT_BINARY_DIR}/include"
+        FILES
+            "${CMAKE_CURRENT_BINARY_DIR}/include/vkwp/config.hpp"
+)
+
 if (${VKWP_SUPPORT_GLFW_SURFACE})
-    find_package(glfw3 REQUIRED)
     target_link_libraries(vkwp
         PRIVATE
             glfw
     )
 endif()
-
-target_compile_definitions(vkwp
-    PUBLIC
-        VKWP_SUPPORT_GLFW_SURFACE=$<BOOL:${VKWP_SUPPORT_GLFW_SURFACE}>
-        VKWP_SUPPORT_WIN32_SURFACE=$<BOOL:${VKWP_SUPPORT_WIN32_SURFACE}>
-)
-
-target_compile_definitions(vkwp
-    PRIVATE
-        VKWP_USE_GLFW_SURFACE
-        VKWP_USE_WIN32_SURFACE
-)

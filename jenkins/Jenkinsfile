@@ -26,10 +26,49 @@ pipeline {
                         name 'PLATFORM'
                         values 'windows', 'linux'
                     }
+                    axis {
+                        name 'GLFW_SURFACE'
+                        values 'ON', 'OFF'
+                    }
+                    axis {
+                        name 'WIN32_SURFACE'
+                        values 'ON', 'OFF'
+                    }
+                    axis {
+                        name 'WAYLAND_SURFACE'
+                        values 'ON', 'OFF'
+                    }
+                }
+
+                excludes {
+                    exclude {
+                        axis {
+                            name 'PLATFORM'
+                            values 'windows'
+                        }
+                        axis {
+                            name 'WAYLAND_SURFACE'
+                            values 'ON'
+                        }
+                    }
+                    exclude {
+                        axis {
+                            name 'PLATFORM'
+                            values 'linux'
+                        }
+                        axis {
+                            name 'WIN32_SURFACE'
+                            values 'ON'
+                        }
+                    }
                 }
 
                 agent {
                     label "vulkan && cpp && ${PLATFORM} && x86_64"
+                }
+
+                environment {
+                    BUILD_VARIANT = "${PLATFORM}-glfw-${GLFW_SURFACE}-win32-${WIN32_SURFACE}-wayland-${WAYLAND_SURFACE}"
                 }
 
                 stages {
@@ -43,9 +82,12 @@ pipeline {
 
                     stage('Configure') {
                         steps {
+                            dir('build/jenkins') {
+                                deleteDir()
+                            }
                             script {
                                 // default の依存設定を利用し, 出力先をワークスペース内に統一します.
-                                runCommand('cmake --preset default -B build/jenkins -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=install/jenkins -DVKWP_BUILD_TESTS=ON -DVKWP_BUILD_DOCS=ON -DVKWP_INSTALL=ON')
+                                runCommand("cmake --preset default -B build/jenkins -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=install/jenkins/${env.BUILD_VARIANT} -DVKWP_BUILD_TESTS=ON -DVKWP_BUILD_DOCS=ON -DVKWP_INSTALL=ON -DVKWP_SUPPORT_GLFW_SURFACE=${GLFW_SURFACE} -DVKWP_SUPPORT_WIN32_SURFACE=${WIN32_SURFACE} -DVKWP_SUPPORT_WAYLAND_SURFACE=${WAYLAND_SURFACE}")
                             }
                         }
                     }
@@ -80,19 +122,17 @@ pipeline {
                             script {
                                 runCommand('cmake --install build/jenkins --config Release')
                             }
-                            archiveArtifacts artifacts: 'install/jenkins/**', fingerprint: true
                         }
                     }
 
                     stage('Package') {
                         steps {
-                            dir('cpack') {
+                            dir("cpack/${env.BUILD_VARIANT}") {
                                 deleteDir()
                             }
                             script {
-                                runCommand('cpack --config build/jenkins/CPackConfig.cmake -C Release -B cpack')
+                                runCommand("cpack --config build/jenkins/CPackConfig.cmake -C Release -B cpack/${env.BUILD_VARIANT}")
                             }
-                            archiveArtifacts artifacts: 'cpack/*.tar.gz', fingerprint: true
                         }
                     }
                 }
