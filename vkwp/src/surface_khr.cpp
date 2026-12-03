@@ -13,11 +13,10 @@
 #include "vkwp/vulkan_functions.hpp"
 
 #if VKWP_SUPPORT_GLFW_SURFACE
+#    ifndef GLFW_INCLUDE_NONE
+#        define GLFW_INCLUDE_NONE
+#    endif
 #    include <GLFW/glfw3.h>
-#endif
-
-#if VKWP_SUPPORT_WIN32_SURFACE
-#    include <Windows.h>
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -91,6 +90,58 @@ vkwp::SurfaceKHR::createWin32SurfaceKHR(std::string                     label,
     VulkanError::check(  //
         create_fn(instance, &ci, nullptr, ret._reset(destroy_fn, instance)),
         "Failed to vkCreateWin32SurfaceKHR().");
+    return ret;
+}
+#endif
+
+#if VKWP_SUPPORT_WAYLAND_SURFACE
+/* STATIC */
+vkwp::SurfaceKHR
+vkwp::SurfaceKHR::createWaylandSurfaceKHR(std::string label,
+                                        const Instance & instance,
+                                        struct wl_display * const display,
+                                        struct wl_surface * const surface)
+{
+    return createWaylandSurfaceKHR(std::move(label), instance, display, surface, {});
+}
+
+/* STATIC */
+vkwp::SurfaceKHR
+vkwp::SurfaceKHR::createWaylandSurfaceKHR(std::string                       label,
+                                        const Instance &                  instance,
+                                        struct wl_display * const         display,
+                                        struct wl_surface * const         surface,
+                                        const OptionalCreateArgsWayland & opt_args)
+{
+    SurfaceKHR ret{ std::move(label) };
+    VkWaylandSurfaceCreateInfoKHR ci{
+        .sType   = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR,
+        .pNext   = opt_args.p_next,
+        .flags   = opt_args.flags,
+        .display = display,
+        .surface = surface,
+    };
+    const auto * const functions = opt_args.functions;
+    PFN_vkCreateWaylandSurfaceKHR create_fn = functions != nullptr ? functions->vkCreateWaylandSurfaceKHR : nullptr;
+    if (create_fn == nullptr)
+    {
+        auto * const get_instance_proc_addr_fn = (functions != nullptr && functions->vkGetInstanceProcAddr != nullptr)
+                                                   ? functions->vkGetInstanceProcAddr
+                                                   : vkGetInstanceProcAddr;
+        create_fn = reinterpret_cast<PFN_vkCreateWaylandSurfaceKHR>(
+            get_instance_proc_addr_fn(instance, "vkCreateWaylandSurfaceKHR"));
+        if (create_fn == nullptr)
+        {
+            VulkanError::check(VK_ERROR_EXTENSION_NOT_PRESENT, "Failed to resolve vkCreateWaylandSurfaceKHR().");
+        }
+    }
+    auto * const destroy_fn = (opt_args.functions != nullptr && opt_args.functions->vkDestroySurfaceKHR != nullptr)
+                                ? opt_args.functions->vkDestroySurfaceKHR
+                                : vkDestroySurfaceKHR;
+
+    VulkanError::check(
+        create_fn(instance, &ci, nullptr, ret._reset(destroy_fn, instance)),
+        "Failed to vkCreateWaylandSurfaceKHR().");
     return ret;
 }
 #endif
