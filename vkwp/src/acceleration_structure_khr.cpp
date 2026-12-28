@@ -8,7 +8,6 @@
 #include "impl/assert.hpp"
 #include "impl/deleter.hpp"
 
-#include "vkwp/buffer.hpp"
 #include "vkwp/debug_utils_resource.hpp"
 #include "vkwp/device.hpp"
 #include "vkwp/vulkan_error.hpp"
@@ -36,7 +35,7 @@ vkwp::impl::_delete(VkAccelerationStructureKHR            i,
 vkwp::AccelerationStructureKHR
 vkwp::AccelerationStructureKHR::create(std::string                          label,
                                        const Device &                       device,
-                                       const Buffer &                       buffer,
+                                       const VkBuffer &                     buffer,
                                        const VkDeviceSize                   offset,
                                        const VkDeviceSize                   size,
                                        const VkAccelerationStructureTypeKHR type)
@@ -47,7 +46,7 @@ vkwp::AccelerationStructureKHR::create(std::string                          labe
 vkwp::AccelerationStructureKHR
 vkwp::AccelerationStructureKHR::create(std::string                          label,
                                        const Device &                       device,
-                                       const Buffer &                       buffer,
+                                       const VkBuffer &                     buffer,
                                        const VkDeviceSize                   offset,
                                        const VkDeviceSize                   size,
                                        const VkAccelerationStructureTypeKHR type,
