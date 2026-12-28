@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.25)
 
 project(vkwp
     VERSION
-        2.6.0
+        2.7.0
     DESCRIPTION
         "Vulkan Wrapper"
     LANGUAGES
