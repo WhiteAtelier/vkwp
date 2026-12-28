@@ -38,7 +38,7 @@ public:
     static AccelerationStructureKHR
     create(std::string                          label,
            const Device &                       device,
-           const Buffer &                       buffer,
+           const VkBuffer &                     buffer,
            const VkDeviceSize                   offset,
            const VkDeviceSize                   size,
            const VkAccelerationStructureTypeKHR type);
@@ -46,7 +46,7 @@ public:
     static AccelerationStructureKHR
     create(std::string                          label,
            const Device &                       device,
-           const Buffer &                       buffer,
+           const VkBuffer &                     buffer,
            const VkDeviceSize                   offset,
            const VkDeviceSize                   size,
            const VkAccelerationStructureTypeKHR type,

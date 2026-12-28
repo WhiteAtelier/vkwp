@@ -36,7 +36,7 @@ vkwp::impl::_delete(VkAccelerationStructureKHR            i,
 vkwp::AccelerationStructureKHR
 vkwp::AccelerationStructureKHR::create(std::string                          label,
                                        const Device &                       device,
-                                       const Buffer &                       buffer,
+                                       const VkBuffer &                     buffer,
                                        const VkDeviceSize                   offset,
                                        const VkDeviceSize                   size,
                                        const VkAccelerationStructureTypeKHR type)
@@ -47,7 +47,7 @@ vkwp::AccelerationStructureKHR::create(std::string                          labe
 vkwp::AccelerationStructureKHR
 vkwp::AccelerationStructureKHR::create(std::string                          label,
                                        const Device &                       device,
-                                       const Buffer &                       buffer,
+                                       const VkBuffer &                     buffer,
                                        const VkDeviceSize                   offset,
                                        const VkDeviceSize                   size,
                                        const VkAccelerationStructureTypeKHR type,
