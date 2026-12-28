@@ -8,7 +8,6 @@
 #include "impl/assert.hpp"
 #include "impl/deleter.hpp"
 
-#include "vkwp/buffer.hpp"
 #include "vkwp/debug_utils_resource.hpp"
 #include "vkwp/device.hpp"
 #include "vkwp/vulkan_error.hpp"
