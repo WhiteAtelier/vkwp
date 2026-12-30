@@ -28,27 +28,6 @@ vkwp::impl::_delete(VkPipeline i, PFN_vkDestroyPipeline fn, const std::tuple<VkD
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //
-// RayTracingPipelineKHR_ExtFunctions structr
-//
-///////////////////////////////////////////////////////////////////////////////////////////////////
-vkwp::RayTracingPipelineKHR_ExtFunctions
-vkwp::RayTracingPipelineKHR_ExtFunctions::create(const VkInstance instance, const VulkanFunctions * functions)
-{
-    RayTracingPipelineKHR_ExtFunctions ret;
-    auto * const get_instance_proc_addr_fn = (functions != nullptr && functions->vkGetInstanceProcAddr != nullptr)
-                                               ? functions->vkGetInstanceProcAddr
-                                               : vkGetInstanceProcAddr;
-
-#define GET_INSTANCE_PROC_ADDR(FuncName) \
-    ret.FuncName = reinterpret_cast<PFN_##FuncName>(get_instance_proc_addr_fn(instance, #FuncName));
-
-    GET_INSTANCE_PROC_ADDR(vkCreateRayTracingPipelinesKHR);
-
-    return ret;
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
-//
 // Pipeline class
 //
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -182,18 +161,15 @@ vkwp::Pipeline::create(const Device &                         device,
 
 /* STATIC */
 std::vector<vkwp::Pipeline>
-vkwp::Pipeline::create(const Device &                               device,
-                       std::vector<RayTracingPipelineCreateInfoKHR> create_info_list,
-                       const RayTracingPipelineKHR_ExtFunctions &   ext_functions)
+vkwp::Pipeline::create(const Device & device, std::vector<RayTracingPipelineCreateInfoKHR> create_info_list)
 {
-    return Pipeline::create(device, std::move(create_info_list), ext_functions, {});
+    return Pipeline::create(device, std::move(create_info_list), {});
 }
 
 /* STATIC */
 std::vector<vkwp::Pipeline>
 vkwp::Pipeline::create(const Device &                               device,
                        std::vector<RayTracingPipelineCreateInfoKHR> create_info_list,
-                       const RayTracingPipelineKHR_ExtFunctions &   ext_functions,
                        const OptionalCreateRTPipelineArgs &         opt_args)
 {
     VKWP_VALIDATE_ARG(device);
@@ -211,7 +187,7 @@ vkwp::Pipeline::create(const Device &                               device,
     auto * const            create_fn
         = (opt_args.functions != nullptr && opt_args.functions->vkCreateRayTracingPipelinesKHR != nullptr)
             ? opt_args.functions->vkCreateRayTracingPipelinesKHR
-            : ext_functions.vkCreateRayTracingPipelinesKHR;
+            : vkCreateRayTracingPipelinesKHR;
     auto * const destroy_fn = (opt_args.functions != nullptr && opt_args.functions->vkDestroyPipeline != nullptr)
                                 ? opt_args.functions->vkDestroyPipeline
                                 : vkDestroyPipeline;

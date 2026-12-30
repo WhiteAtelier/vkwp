@@ -16,14 +16,6 @@
 
 namespace vkwp {
 
-struct RayTracingPipelineKHR_ExtFunctions
-{
-    static RayTracingPipelineKHR_ExtFunctions
-    create(const VkInstance instance, const VulkanFunctions * functions = nullptr);
-
-    PFN_vkCreateRayTracingPipelinesKHR vkCreateRayTracingPipelinesKHR = nullptr;
-};
-
 struct GraphicsPipelineCreateInfo
 {
     std::string                  label;
@@ -131,14 +123,12 @@ public:
            const OptionalCreateArgs &             opt_args);
 
     static std::vector<Pipeline>
-    create(const Device &                               device,
-           std::vector<RayTracingPipelineCreateInfoKHR> create_info_list,
-           const RayTracingPipelineKHR_ExtFunctions &   ext_functions);
+    create(const Device &                               device,  //
+           std::vector<RayTracingPipelineCreateInfoKHR> create_info_list);
 
     static std::vector<Pipeline>
     create(const Device &                               device,
            std::vector<RayTracingPipelineCreateInfoKHR> create_info_list,
-           const RayTracingPipelineKHR_ExtFunctions &   ext_functions,
            const OptionalCreateRTPipelineArgs &         opt_args);
 };
 
