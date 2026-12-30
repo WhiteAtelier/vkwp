@@ -191,6 +191,22 @@ destroyPipeline(const VkDevice device, const VkPipeline pipeline, const VkAlloca
                 || pipeline == pipeline_state.pipelines[2]);
 }
 
+PFN_vkVoidFunction VKAPI_CALL
+resolveRayTracingPipeline(const VkDevice device, const char * const name)
+{
+    EXPECT_EQ(device, pipeline_state.device);
+    EXPECT_STREQ(name, "vkCreateRayTracingPipelinesKHR");
+    return reinterpret_cast<PFN_vkVoidFunction>(&createRayTracingPipelines);
+}
+
+PFN_vkVoidFunction VKAPI_CALL
+failToResolveRayTracingPipeline(const VkDevice device, const char * const name)
+{
+    EXPECT_EQ(device, pipeline_state.device);
+    EXPECT_STREQ(name, "vkCreateRayTracingPipelinesKHR");
+    return nullptr;
+}
+
 struct SwapchainState
 {
     VkDevice               device    = fakeHandle<VkDevice>(0x3201);
@@ -544,13 +560,12 @@ TEST(VulkanFunctionsPipelineTest, PipelineCacheLayoutAndAllPipelineKindsForwardA
         vkwp::RayTracingPipelineCreateInfoKHR ray_tracing_info{ .label = "ray-tracing" };
         ray_tracing_info.create_info.maxPipelineRayRecursionDepth = 2;
         ray_tracing_info.create_info.layout                       = layout;
-        const vkwp::RayTracingPipelineKHR_ExtFunctions     extension_functions{};
         const vkwp::Pipeline::OptionalCreateRTPipelineArgs ray_tracing_args{
             .pipeline_cache = &cache,
             .debug_utils    = nullptr,
             .functions      = &functions,
         };
-        auto ray_tracing = vkwp::Pipeline::create(device, { ray_tracing_info }, extension_functions, ray_tracing_args);
+        auto ray_tracing = vkwp::Pipeline::create(device, { ray_tracing_info }, ray_tracing_args);
 
         ASSERT_EQ(graphics.size(), 1u);
         ASSERT_EQ(compute.size(), 1u);
@@ -632,6 +647,45 @@ TEST(VulkanFunctionsPipelineTest, PartiallyCreatedPipelinesAreDestroyedOnFailure
     EXPECT_THROW(static_cast<void>(vkwp::Pipeline::create(device, { first, second }, optional_args)),
                  vkwp::VulkanError);
     EXPECT_EQ(pipeline_state.destroy_pipeline_calls, 1);
+}
+
+TEST(VulkanFunctionsPipelineTest, RayTracingPipelineResolvesThroughDeviceProcAddrAndDestroys)
+{
+    pipeline_state = {};
+    vkwp::VulkanFunctions functions;
+    functions.vkGetDeviceProcAddr = &resolveRayTracingPipeline;
+    functions.vkDestroyPipeline = &destroyPipeline;
+    const auto device = vkwp::Device::importExternal("device", pipeline_state.device);
+    const auto cache = vkwp::PipelineCache::importExternal("cache", device, pipeline_state.pipeline_cache);
+    vkwp::RayTracingPipelineCreateInfoKHR create_info{ .label = "ray-tracing" };
+    create_info.create_info.maxPipelineRayRecursionDepth = 2;
+    create_info.create_info.layout = pipeline_state.pipeline_layout;
+
+    {
+        const auto pipelines = vkwp::Pipeline::create(device, { std::move(create_info) },
+                                                      { .pipeline_cache = &cache, .functions = &functions });
+        ASSERT_EQ(pipelines.size(), 1u);
+        EXPECT_EQ(static_cast<VkPipeline>(pipelines[0]), pipeline_state.pipelines[0]);
+    }
+    EXPECT_EQ(pipeline_state.destroy_pipeline_calls, 1);
+}
+
+TEST(VulkanFunctionsPipelineTest, ThrowsWhenRayTracingExtensionIsUnavailable)
+{
+    vkwp::VulkanFunctions functions;
+    functions.vkGetDeviceProcAddr = &failToResolveRayTracingPipeline;
+    const auto device = vkwp::Device::importExternal("device", pipeline_state.device);
+    try
+    {
+        static_cast<void>(vkwp::Pipeline::create(device,
+                                                { vkwp::RayTracingPipelineCreateInfoKHR{ .label = "ray-tracing" } },
+                                                { .functions = &functions }));
+        ADD_FAILURE() << "Expected a VulkanError";
+    }
+    catch (const vkwp::VulkanError & error)
+    {
+        EXPECT_EQ(error.result(), VK_ERROR_EXTENSION_NOT_PRESENT);
+    }
 }
 
 TEST(VulkanFunctionsAccelerationStructureTest, MissingFunctionsResolveThroughDeviceProcAddrAndDestroy)
